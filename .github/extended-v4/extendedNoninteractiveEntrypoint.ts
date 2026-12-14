@@ -30,7 +30,7 @@ const TRUSTED_MODULES: Readonly<Record<string, string>> = {
   'extended_noninteractive_handoff.mjs': 'feb4a8d78d8fb8d7ece19d56cef71b401a1f00c044769cd54614206f9049df06',
   'original_noninteractive_v5_provenance.mjs': '57d789db704ddd70768266062d8b0746488066632e362b949aec2622a0d98eb8',
   'extended_continuous_trusted_entry.mjs': '45cd5495d5f1200fd8b4e3853a8ed4024207c022a374f9ace81e4c9157380a94',
-  'original_continuous_native_callbacks.mjs': '7160a9dd10f24d60deef5674275c94047658e2d18e53d6f69d3aedad46ce6550',
+  'original_continuous_native_callbacks.mjs': 'b62a063a926ced8d1f4128931b5402d0918911c59c1cadc6cb9e7619563bea93',
   'extended_continuous_client.mjs': 'c37ea4a3d3213ac60d5406d80e3f73fab47774722032e01065cb576e4d94a6a7',
 };
 const EXPECTED_MODEL = 'gemini-3-flash-preview';

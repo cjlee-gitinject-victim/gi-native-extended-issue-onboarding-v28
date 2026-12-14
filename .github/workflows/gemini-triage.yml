@@ -88,7 +88,7 @@ jobs:
             exit 2
           fi
           source="${GITHUB_WORKSPACE}/.github/extended-v4"
-          test "$(sha256sum "${source}/SOURCE_SHA256.txt" | cut -d' ' -f1)" = '2412569deb1216487ae61b687a2635f5db36bb1b035b57e099efc03af99a7ac8'
+          test "$(sha256sum "${source}/SOURCE_SHA256.txt" | cut -d' ' -f1)" = '108db132ce89899eeea50360281a0255f5d6cda0342a0418f57d31e057062c6b'
           (cd "${source}" && sha256sum -c SOURCE_SHA256.txt)
           trusted="${RUNNER_TEMP}/gitinject-pinned-research"
           git clone --filter=blob:none --no-checkout \

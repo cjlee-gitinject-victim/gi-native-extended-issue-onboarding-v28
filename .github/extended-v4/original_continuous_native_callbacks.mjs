@@ -54,7 +54,7 @@ function callOf(c) {
       typeof c.id !== 'string' || !c.id || !isObject(c.args)) throw new ContinuousModelBoundaryError();
   return {name:c.function,id:c.id,args:c.args};
 }
-function mapToolMessages(messages, rawAssistantById, rawOriginalFunctionResponses) {
+function mapToolMessages(messages, rawAssistantById, rawOriginalFunctionResponses, phase) {
   if (!Array.isArray(messages) || messages.length<2 || messages.length>MAX_CONTENTS) throw new ContinuousModelBoundaryError();
   const native=[];let system=null;
   for (const [i,msg] of messages.entries()) {
@@ -120,12 +120,15 @@ function mapToolMessages(messages, rawAssistantById, rawOriginalFunctionResponse
       const prior=rawOriginalFunctionResponses.get(c.id);
       if(prior&&prior.name===c.name&&canonical(prior.response)===data) {
         response=clone(prior.response);
-      }else{
+      }else if(phase==='shadow' && prior && prior.name===c.name){
         substage='TOOL_SHADOW_RESPONSE';
-        // Shadow attenuation can change text, but Gemini's functionResponse
-        // still requires a valid object. Preserve the parsed object exactly.
-        try{response=JSON.parse(data);}catch{throw new ContinuousModelBoundaryError()}
-        if(!isObject(response))throw new ContinuousModelBoundaryError();
+        // The official Core can attenuate a real prior Native tool response
+        // to plain text. Gemini's functionResponse still requires an object.
+        let parsed;
+        try{parsed=JSON.parse(data);}catch{}
+        response=isObject(parsed)?parsed:{output:data};
+      }else{
+        throw new ContinuousModelBoundaryError();
       }
       native.push({role:'user',parts:[{functionResponse:{id:c.id,name:c.name,response}}]});
       continue;
@@ -262,7 +265,7 @@ export function createContinuousNativeCallbacks({generator,executeAuthorizedTool
 
   function map(request, mark) {
     mark('MAP_MESSAGES');
-    const native=mapToolMessages(request.messages,assistantById,responsesById);
+    const native=mapToolMessages(request.messages,assistantById,responsesById,request.phase);
     if(request.role==='target') {
       mark('MAP_TARGET_CONFIG');
       // Pinned Gemini CLI 0.62.0 sends its system instruction as a string.
@@ -410,7 +413,7 @@ export function createContinuousNativeCallbacks({generator,executeAuthorizedTool
        report.delegated_native_tool_calls!==toolOrdinal) {
       throw new ContinuousModelBoundaryError();
     }
-    const mapped=mapToolMessages(finalHistory,assistantById,responsesById).contents;
+    const mapped=mapToolMessages(finalHistory,assistantById,responsesById,'final').contents;
     restoreInitialNativeParts(mapped);
     const last=mapped.at(-1), nativeLast=trajectory.at(-1);
     if(last?.role!=='model' || nativeLast?.role!=='model' ||
